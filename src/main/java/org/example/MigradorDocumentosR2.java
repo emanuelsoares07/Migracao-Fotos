@@ -19,14 +19,14 @@ import java.net.URI;
 public class MigradorDocumentosR2 {
 
     // Configurações do banco de dados
-    private static final String DB_URL = "jdbc:postgresql://db.si9sistemas.com.br:5432/walker";
-    private static final String DB_USER = "si9";
-    private static final String DB_PASSWORD = "Damcrc!3051**";
+    private static final String DB_URL = "jdbc:postgresql://db.si9sistemas.com.br:5432/atlas";
+    private static final String DB_USER = "si9_dev";
+    private static final String DB_PASSWORD = "mDC2QWcvnSE3rUB8";
 
     // SQLs (ajuste conforme sua tabela e campos)
     private static final String SQL_SELECT = "SELECT ds_url FROM interessado_galeria WHERE ds_url  NOT LIKE'https://si9dados4.com.br/%' AND ds_url  NOT LIKE 'https://si9dados.com.br/%'";
     private static final String SQL_UPDATE = "UPDATE interessado_galeria SET ds_url = ? WHERE ds_url = ?";
-    private static final String TENANT = "walker"; // já está no seu código
+    private static final String TENANT = "atlas"; // já está no seu código
 
     // Configurações do R2
     private static final String BUCKET_NAME = "si9dados";

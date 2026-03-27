@@ -5,6 +5,7 @@ package org.example;
 import java.io.*;
 import java.net.URI;
 import java.net.URL;
+import java.net.URLConnection;
 import java.nio.file.Files;
 import java.sql.*;
 import java.util.*;
@@ -23,14 +24,14 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 public class MigradorFotosR2 {
 
     // === CONFIGURAÇÕES DO BANCO ===
-    private static final String DB_URL = "jdbc:postgresql://db.si9sistemas.com.br:5432/walker";
-    private static final String DB_USER = "si9";
-    private static final String DB_PASSWORD = "Damcrc!3051**";
+    private static final String DB_URL = "jdbc:postgresql://db.si9sistemas.com.br:5432/roguim";
+    private static final String DB_USER = "si9_dev";
+    private static final String DB_PASSWORD = "mDC2QWcvnSE3rUB8";
 
     // === CONFIGURAÇÕES GERAIS ===
-    private static final String SQL_SELECT = "SELECT url FROM fotos_imoveis WHERE url NOT LIKE 'https://si9dados4.com.br/%'"; // Query que busca imagens a migrar
+    private static final String SQL_SELECT = "SELECT url FROM fotos_imoveis WHERE url NOT LIKE 'https://si9dados3.com.br/%'"; // Query que busca imagens a migrar
     private static final String SQL_UPDATE = "UPDATE fotos_imoveis SET url = ? WHERE url = ?"; // Atualiza a imagem com nova URL
-    private static final String TENANT = "walker"; // já está no seu código
+    private static final String TENANT = "roguim"; // já está no seu código
 
     // Cloudflare R2 Configs
     private static final String BUCKET_NAME = "si9dados";
@@ -173,7 +174,21 @@ public class MigradorFotosR2 {
     // Faz download da imagem a partir da URL e salva em arquivo temporário
     private static File loadUrl(String url) throws Exception {
         url = url.trim().replace("\t", "");
-        try (InputStream input = new URL(url).openStream()) {
+
+        // 🔥 CORREÇÃO: garante que a URL tenha protocolo (http/https)
+        // Algumas URLs do banco vêm assim: "www.site.com/imagem.jpg"
+        // O Java precisa de "https://www.site.com/imagem.jpg"
+        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+            url = "https://" + url;
+        }
+
+        // 🔥 MELHORIA: evita travar caso o servidor demore para responder
+        URL u = new URL(url);
+        URLConnection conn = u.openConnection();
+        conn.setConnectTimeout(5000);
+        conn.setReadTimeout(5000);
+
+        try (InputStream input = conn.getInputStream()) {
             byte[] bfile = input.readAllBytes();
             File temp = File.createTempFile(UUID.randomUUID().toString(), ".tmp");
             Files.write(temp.toPath(), bfile);
